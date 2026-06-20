@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공공기관 업무지원 계산기</title>
+
+  <style>
+    :root {
+      --primary: #1f4e79;
+      --primary-dark: #15395a;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --line: #d9dee8;
+      --muted: #6b7280;
+      --text: #1f2937;
+      --soft: #eef3f8;
+      --warning: #fff7ed;
+      --warning-line: #fed7aa;
+      --success: #ecfdf5;
+      --success-line: #a7f3d0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 18px 40px;
+    }
+
+    .top {
+      background: linear-gradient(135deg, var(--primary), #2f6f9f);
+      color: #fff;
+      border-radius: 18px;
+      padding: 26px 28px;
+      box-shadow: 0 10px 30px rgba(31, 78, 121, 0.18);
+    }
+
+    .top h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.5px;
+    }
+
+    .top p {
+      margin: 10px 0 0;
+      line-height: 1.6;
+      opacity: 0.95;
+      font-size: 14px;
+    }
+
+    .notice {
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .tabs {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #243244;
+      padding: 11px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab:hover {
+      background: var(--soft);
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      display: none;
+      margin-top: 18px;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.045);
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 21px;
+      letter-spacing: -0.4px;
+    }
+
+    .card .desc {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 78px;
+      line-height: 1.5;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 3px solid #bfdbfe;
+      border-color: #60a5fa;
+    }
+
+    .help {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      border: 1px solid #b9c4d2;
+      background: #fff;
+      color: #1f2937;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    button:hover {
+      background: var(--soft);
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button.primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .result-box {
+      border: 1px solid var(--success-line);
+      background: var(--success);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .result-box h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .result-main {
+      font-size: 30px;
+      font-weight: 800;
+      color: #065f46;
+      margin-bottom: 10px;
+      word-break: break-all;
+    }
+
+    .result-sub {
+      color: #374151;
+      line-height: 1.7;
+      font-size: 14px;
+      white-space: pre-line;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+
+    .mini-table th,
+    .mini-table td {
+      border-bottom: 1px solid #d1fae5;
+      padding: 8px 4px;
+      text-align: left;
+    }
+
+    .mini-table th {
+      color: #065f46;
+      width: 42%;
+    }
+
+    .guide {
+      margin-top: 14px;
+      border: 1px solid var(--warning-line);
+      background: var(--warning);
+      border-radius: 14px;
+      padding: 14px;
+      color: #7c2d12;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .summary-area {
+      margin-top: 18px;
+      background: #0f172a;
+      color: #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-line;
+      min-height: 120px;
+    }
+
+    .calc-display {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: right;
+      margin-bottom: 14px;
+    }
+
+    .calc-expression {
+      color: var(--muted);
+      min-height: 22px;
+      word-break: break-all;
+    }
+
+    .calc-value {
+      font-size: 36px;
+      font-weight: 800;
+      margin-top: 6px;
+      word-break: break-all;
+    }
+
+    .calc-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .calc-buttons button {
+      min-height: 54px;
+      font-size: 18px;
+    }
+
+    .wide {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 880px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid,
+      .form-grid.three {
+        grid-template-columns: 1fr;
+      }
+
+      .top h1 {
+        font-size: 23px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .tabs,
+      .actions,
+      .top .notice {
+        display: none !important;
+      }
+
+      .panel {
+        display: block !important;
+        page-break-after: always;
+      }
+
+      .panel:not(.active) {
+        display: none !important;
+      }
+
+      .card {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <header class="top">
+      <h1>공공기관 업무지원 계산기</h1>
+      <p>출장비, 연가·시간휴가, 초과근무, 처리기한, 예산 집행률, 기본 사칙연산을 한 화면에서 계산합니다.</p>
+      <div class="notice">
+        ※ 기관별 여비·복무·회계 기준이 다를 수 있으므로, 단가와 기준시간은 소속 기관 규정에 맞게 입력해 사용하세요.
+        저장 버튼을 누르면 입력한 기본 단가가 현재 브라우저에만 저장됩니다.
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="계산기 종류 선택">
+      <button class="tab active" data-tab="travel">출장비</button>
+      <button class="tab" data-tab="leave">연가·시간휴가</button>
+      <button class="tab" data-tab="overtime">초과근무</button>
+      <button class="tab" data-tab="deadline">처리기한</button>
+      <button class="tab" data-tab="budget">예산·집행률</button>
+      <button class="tab" data-tab="basic">기본계산기</button>
+    </nav>
+
+    <section id="travel" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <h2>출장비 계산기</h2>
+          <p class="desc">일비·식비·숙박비·교통비를 합산합니다. 실제 지급 가능 여부와 단가는 기관 여비 규정을 확인하세요.</p>
+
+          <div class="form-grid three">
+            <div class="field">
+              <label for="travelPeople">출장 인원</label>
+              <input id="travelPeople" type="number" min="1" step="1" value="1">
+            </div>
+
+            <div class="field">
+              <label for="travelDays">출장 일수</label>
+              <input id="travelDays" type="number" min="0" step="0.5" value="1">
+            </div>
+
+            <div class="field">
+              <label for="travelNights">숙박 일수</label>
+              <input id="travelNights" type="number" min="0" step="1" value="0">
+            </div>
+
+            <div class="field">
+              <label for="dailyRate">일비 단가</label>
+              <input id="dailyRate" class="money-setting" data-key="dailyRate" type="number" min="0" step="1000" value="0">
+            </div>
+
+            <div class="field">
+              <label for="mealRate">식비 단가</label>
+              <input id="mealRate" class="money-setting" data-key="mealRate" type="number" min="0" step="1000" value="0">
+            </div>
+
+            <div class="field">
+              <label for="lodgingRate">숙박비 단가</label>
+              <input id="lodgingRate" class="money-setting" data-key="lodgingRate" type="number" min="0" step="1000" value="0">
+            </div>
+
+            <div class="field">
+              <label for="transportCost">교통비 총액</label>
+              <input id="transportCost" type="number" min="0" step="1000" value="0">
+              <span class="help">실비 또는 산출 총액을 입력</span>
+            </div>
+
+            <div class="field">
+              <label for="travelEtc">기타 인정액</label>
+              <input id="travelEtc" type="number" min="0" step="1000" value="0">
+            </div>
+
+            <div class="field">
+              <label for="travelDeduct">공제·제외액</label>
+              <input id="travelDeduct" type="number" min="0" step="1000" value="0">
+            </div>
+
+            <div class="field full">
+              <label for="travelMemo">메모</label>
+              <textarea id="travelMemo" placeholder="예: 관내출장, 관외출장, 관용차 사용, 식사 제공 여부 등"></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" onclick="calcTravel()">출장비 계산</button>
+            <button onclick="saveSettings()">단가 저장</button>
+            <button onclick="resetTravel()">입력 초기화</button>
+            <button onclick="copySummary('travelSummary')">결과 복사</button>
+            <button onclick="window.print()">인쇄</button>
+          </div>
+        </div>
+
+        <aside class="card">
+          <div class="result-box">
+            <h3>계산 결과</h3>
+            <div id="travelTotal" class="result-main">0원</div>
+            <div id="travelResult" class="result-sub">출장 정보를 입력한 뒤 계산하세요.</div>
+            <table class="mini-table">
+              <tbody id="travelBreakdown"></tbody>
+            </table>
+          </div>
+
+          <div class="guide">
+            <strong>사용 팁</strong><br>
+            식비 제공, 관용차 사용, 숙박비 상한 등은 기관별로 다르게 적용될 수 있습니다.
+            해당되는 제외액은 공제·제외액에 입력하면 됩니다.
+          </div>
+
+          <div id="travelSummary" class="summary-area">출장비 계산 결과가 여기에 정리됩니다.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="leave" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>연가·시간휴가 계산기</h2>
+          <p class="desc">연가 총량, 사용일수, 시간 단위 사용분을 합산해 잔여 연가를 계산합니다.</p>
+
+          <div class="form-grid three">
+            <div class="field">
+              <label for="annualTotal">총 연가일수</label>
+              <input id="annualTotal" type="number" min="0" step="0.5" value="0">
+            </div>
+
+            <div class="field">
+              <label for="hoursPerDay">1일 기준 시간</label>
+              <input id="hoursPerDay" class="money-setting" data-key="hoursPerDay" type="number" min="1" step="0.5" value="8">
+            </div>
+
+            <div class="field">
+              <label for="leaveCarry">전년도 이월·가산</label>
+              <input id="leaveCarry" type="number" step="0.5" value="0">
+            </div>
+
+            <div class="field">
+              <label for="usedDays">이미 사용한 일수</label>
+              <input id="usedDays" type="number" min="0" step="0.5" value="0">
+            </div>
+
+            <div class="field">
+              <label for="usedHours">이미 사용한 시간</label>
+              <input id="usedHours" type="number" min="0" step="0.5" value="0">
+            </div>
+
+            <div class="field">
+              <label for="plannedDays">사용 예정 일수</label>
+              <input id="plannedDays" type="number" min="0" step="0.5" value="0">
+            </div>
+
+            <div class="field">
+              <label for="plannedHours">사용 예정 시간</label>
+              <input id="plannedHours" type="number" min="0" step="0.5" value="0">
+            </div>
+
+            <div class="field">
+              <label for="leaveName">대상자 또는 용도</label>
+              <input id="leaveName" type="text" placeholder="예: 홍길동 / 2026년 연가현황">
+            </div>
+
+            <div class="field">
+              <label for="leaveRound">표시 방식</label>
+              <select id="leaveRound">
+                <option value="2">소수점 둘째 자리</option>
+                <option value="1">소수점 첫째 자리</option>
+                <option value="0">정수</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" onclick="calcLeave()">연가 계산</button>
+            <button onclick="saveSettings()">기준시간 저장</button>
+            <button onclick="resetLeave()">입력 초기화</button>
+            <button onclick="copySummary('leaveSummary')">결과 복사</button>
+            <button onclick="window.print()">인쇄</button>
+          </div>
+        </div>
+
+        <aside class="card">
+          <div class="result-box">
+            <h3>잔여 연가</h3>
+            <div id="leaveTotal" class="result-main">0일</div>
+            <div id="leaveResult" class="result-sub">연가 정보를 입력한 뒤 계산하세요.</div>
+            <table class="mini-table">
+              <tbody id="leaveBreakdown"></tbody>
+            </table>
+          </div>
+
+          <div class="guide">
+            <strong>사용 팁</strong><br>
+            시간휴가를 일수로 환산할 때는 ‘1일 기준 시간’을 기관 기준에 맞춰 입력하세요.
+            계산 결과는 검토용입니다.
+          </div>
+
+          <div id="leaveSummary" class="summary-area">연가 계산 결과가 여기에 정리됩니다.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="overtime" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>초과근무 계산기</h2>
+          <p class="desc">출퇴근 시간 기준 초과근무 시간과 월 지급 예상액을 계산합니다.</p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="workStart">출근 시각</label>
+              <input id="workStart" type="time" value="09:00">
+            </div>
+
+            <div class="field">
+              <label for="workEnd">퇴근 시각</label>
+              <input id="workEnd" type="time" value="18:00">
+            </div>
+
+            <div class="field">
+              <label for="breakMinutes">휴게시간</label>
+              <input id="breakMinutes" type="number" min="0" step="10" value="60">
+              <span class="help">분 단위 입력</span>
+            </div>
+
+            <div class="field">
+              <label for="normalHours">기본 근무시간</label>
+              <input id="normalHours" class="money-setting" data-key="normalHours" type="number" min="0" step="0.5" value="8">
+            </div>
+
+            <div class="field">
+              <label for="excludeMinutes">인정 제외시간</label>
+              <input id="excludeMinutes" type="number" min="0" step="10" value="0">
+              <span class="help">초과근무 인정에서 제외할 시간</span>
+            </div>
+
+            <div class="field">
+              <label for="otRound">시간 반올림</label>
+              <select id="otRound">
+                <option value="none">그대로 계산</option>
+                <option value="floor30">30분 단위 버림</option>
+                <option value="floor60">1시간 단위 버림</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="monthHours">월 초과근무시간</label>
+              <input id="monthHours" type="number" min="0" step="0.5" value="0">
+            </div>
+
+            <div class="field">
+              <label for="hourlyRate">시간당 단가</label>
+              <input id="hourlyRate" class="money-setting" data-key="hourlyRate" type="number" min="0" step="100" value="0">
+            </div>
+
+            <div class="field">
+              <label for="maxPayHours">월 지급 상한시간</label>
+              <input id="maxPayHours" class="money-setting" data-key="maxPayHours" type="number" min="0" step="1" value="0">
+              <span class="help">상한이 없으면 0으로 입력</span>
+            </div>
+
+            <div class="field">
+              <label for="otMemo">메모</label>
+              <input id="otMemo" type="text" placeholder="예: 평일 초과근무, 휴일근무 등">
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" onclick="calcOvertime()">초과근무 계산</button>
+            <button onclick="saveSettings()">기준 저장</button>
+            <button onclick="resetOvertime()">입력 초기화</button>
+            <button onclick="copySummary('otSummary')">결과 복사</button>
+            <button onclick="window.print()">인쇄</button>
+          </div>
+        </div>
+
+        <aside class="card">
+          <div class="result-box">
+            <h3>초과근무 결과</h3>
+            <div id="otTotal" class="result-main">0시간</div>
+            <div id="otResult" class="result-sub">근무 정보를 입력한 뒤 계산하세요.</div>
+            <table class="mini-table">
+              <tbody id="otBreakdown"></tbody>
+            </table>
+          </div>
+
+          <div class="guide">
+            <strong>사용 팁</strong><br>
+            초과근무 인정시간, 공제시간, 지급상한은 기관 복무·수당 기준에 따라 달라질 수 있습니다.
+          </div>
+
+          <div id="otSummary" class="summary-area">초과근무 계산 결과가 여기에 정리됩니다.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="deadline" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>민원·공문 처리기한 계산기</h2>
+          <p class="desc">접수일과 처리기간을 기준으로 마감일을 계산합니다. 주말과 직접 입력한 제외일을 뺄 수 있습니다.</p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="startDate">접수일 또는 기준일</label>
+              <input id="startDate" type="date">
+            </div>
+
+            <div class="field">
+              <label for="periodDays">처리기간</label>
+              <input id="periodDays" type="number" min="0" step="1" value="7">
+              <span class="help">일 단위 입력</span>
+            </div>
+
+            <div class="field">
+              <label for="deadlineMode">계산 방식</label>
+              <select id="deadlineMode">
+                <option value="workday">근무일 기준, 주말 제외</option>
+                <option value="calendar">달력일 기준</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="includeStart">초일 계산</label>
+              <select id="includeStart">
+                <option value="exclude">초일 불산입</option>
+                <option value="include">초일 산입</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="holidayList">추가 제외일</label>
+              <textarea id="holidayList" placeholder="예: 2026-01-01, 2026-02-16, 2026-02-17"></textarea>
+              <span class="help">공휴일, 재량휴업일 등 제외할 날짜를 쉼표로 입력</span>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" onclick="calcDeadline()">처리기한 계산</button>
+            <button onclick="resetDeadline()">입력 초기화</button>
+            <button onclick="copySummary('deadlineSummary')">결과 복사</button>
+            <button onclick="window.print()">인쇄</button>
+          </div>
+        </div>
+
+        <aside class="card">
+          <div class="result-box">
+            <h3>마감일</h3>
+            <div id="deadlineTotal" class="result-main">-</div>
+            <div id="deadlineResult" class="result-sub">기준일과 처리기간을 입력한 뒤 계산하세요.</div>
+            <table class="mini-table">
+              <tbody id="deadlineBreakdown"></tbody>
+            </table>
+          </div>
+
+          <div class="guide">
+            <strong>사용 팁</strong><br>
+            법령상 기간 계산, 민원 처리기간 산정, 토요일·공휴일 산입 여부는 사안별로 다를 수 있으므로
+            최종 판단 전에 관련 규정을 확인하세요.
+          </div>
+
+          <div id="deadlineSummary" class="summary-area">처리기한 계산 결과가 여기에 정리됩니다.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="budget" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>예산·집행률 계산기</h2>
+          <p class="desc">예산액, 집행액, 집행예정액, 불용예상액을 기준으로 집행률과 잔액을 계산합니다.</p>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="budgetTotal">예산액</label>
+              <input id="budgetTotal" type="number" min="0" step="1000" value="0">
+            </div>
+
+            <div class="field">
+              <label for="spentAmount">집행액</label>
+              <input id="spentAmount" type="number" min="0" step="1000" value="0">
+            </div>
+
+            <div class="field">
+              <label for="plannedAmount">집행예정액</label>
+              <input id="plannedAmount" type="number" min="0" step="1000" value="0">
+            </div>
+
+            <div class="field">
+              <label for="unusedAmount">불용·반납 예상액</label>
+              <input id="unusedAmount" type="number" min="0" step="1000" value="0">
+            </div>
+
+            <div class="field">
+              <label for="previousBudget">전년도 금액</label>
+              <input id="previousBudget" type="number" min="0" step="1000" value="0">
+            </div>
+
+            <div class="field">
+              <label for="currentBudget">당해연도 금액</label>
+              <input id="currentBudget" type="number" min="0" step="1000" value="0">
+            </div>
+
+            <div class="field full">
+              <label for="budgetMemo">사업명 또는 메모</label>
+              <textarea id="budgetMemo" placeholder="예: 증축공사 체험활동 지원, 통학차량 임차료 등"></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" onclick="calcBudget()">예산 계산</button>
+            <button onclick="resetBudget()">입력 초기화</button>
+            <button onclick="copySummary('budgetSummary')">결과 복사</button>
+            <button onclick="window.print()">인쇄</button>
+          </div>
+        </div>
+
+        <aside class="card">
+          <div class="result-box">
+            <h3>집행 현황</h3>
+            <div id="budgetTotalText" class="result-main">0%</div>
+            <div id="budgetResult" class="result-sub">예산 정보를 입력한 뒤 계산하세요.</div>
+            <table class="mini-table">
+              <tbody id="budgetBreakdown"></tbody>
+            </table>
+          </div>
+
+          <div class="guide">
+            <strong>사용 팁</strong><br>
+            집행예정액을 포함한 예상 집행률과 불용 예상액 반영 후 잔액을 함께 확인할 수 있습니다.
+          </div>
+
+          <div id="budgetSummary" class="summary-area">예산 계산 결과가 여기에 정리됩니다.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="basic" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>기본 계산기</h2>
+          <p class="desc">일반 사칙연산이 필요할 때 사용합니다. 키보드 입력도 가능합니다.</p>
+
+          <div class="calc-display">
+            <div id="calcExpression" class="calc-expression"></div>
+            <div id="calcValue" class="calc-value">0</div>
+          </div>
+
+          <div class="calc-buttons">
+            <button onclick="calcClear()">C</button>
+            <button onclick="calcBackspace()">⌫</button>
+            <button onclick="calcInput('%')">%</button>
+            <button onclick="calcInput('/')">÷</button>
+
+            <button onclick="calcInput('7')">7</button>
+            <button onclick="calcInput('8')">8</button>
+            <button onclick="calcInput('9')">9</button>
+            <button onclick="calcInput('*')">×</button>
+
+            <button onclick="calcInput('4')">4</button>
+            <button onclick="calcInput('5')">5</button>
+            <button onclick="calcInput('6')">6</button>
+            <button onclick="calcInput('-')">−</button>
+
+            <button onclick="calcInput('1')">1</button>
+            <button onclick="calcInput('2')">2</button>
+            <button onclick="calcInput('3')">3</button>
+            <button onclick="calcInput('+')">+</button>
+
+            <button class="wide" onclick="calcInput('0')">0</button>
+            <button onclick="calcInput('.')">.</button>
+            <button class="primary" onclick="calcEvaluate()">=</button>
+          </div>
+        </div>
+
+        <aside class="card">
+          <div class="result-box">
+            <h3>계산 메모</h3>
+            <div class="result-main" id="basicTotal">0</div>
+            <div class="result-sub">계산 결과를 복사하거나 다른 업무 계산기 입력값으로 활용하세요.</div>
+          </div>
+
+          <div class="actions">
+            <button onclick="copyText(document.getElementById('basicTotal').textContent)">결과 복사</button>
+          </div>
+
+          <div class="guide">
+            <strong>주의</strong><br>
+            복잡한 수식 검산, 회계·계약 산출액 확정 등은 별도 검토를 거치세요.
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function num(id) {
+      const value = parseFloat($(id).value);
+      return Number.isFinite(value) ? value : 0;
+    }
+
+    function money(value) {
+      const n = Math.round(Number(value) || 0);
+      return n.toLocaleString("ko-KR") + "원";
+    }
+
+    function numberText(value, digits = 2) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "0";
+
+      return n.toLocaleString("ko-KR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function percent(value) {
+      if (!Number.isFinite(value)) return "0%";
+
+      return value.toLocaleString("ko-KR", {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      }) + "%";
+    }
+
+    function setRows(tbodyId, rows) {
+      $(tbodyId).innerHTML = rows
+        .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+        .join("");
+    }
+
+    function setSummary(id, text) {
+      $(id).textContent = text;
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("복사되었습니다.");
+      } catch (e) {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        alert("복사되었습니다.");
+      }
+    }
+
+    function copySummary(id) {
+      copyText($(id).textContent);
+    }
+
+    document.querySelectorAll(".tab").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+
+        button.classList.add("active");
+        $(button.dataset.tab).classList.add("active");
+      });
+    });
+
+    function saveSettings() {
+      document.querySelectorAll(".money-setting").forEach((input) => {
+        localStorage.setItem("publicCalc_" + input.dataset.key, input.value);
+      });
+
+      alert("현재 브라우저에 기준값을 저장했습니다.");
+    }
+
+    function loadSettings() {
+      document.querySelectorAll(".money-setting").forEach((input) => {
+        const saved = localStorage.getItem("publicCalc_" + input.dataset.key);
+        if (saved !== null) input.value = saved;
+      });
+    }
+
+    function calcTravel() {
+      const people = num("travelPeople");
+      const days = num("travelDays");
+      const nights = num("travelNights");
+      const daily = num("dailyRate");
+      const meal = num("mealRate");
+      const lodging = num("lodgingRate");
+      const transport = num("transportCost");
+      const etc = num("travelEtc");
+      const deduct = num("travelDeduct");
+
+      const dailyTotal = people * days * daily;
+      const mealTotal = people * days * meal;
+      const lodgingTotal = people * nights * lodging;
+      const gross = dailyTotal + mealTotal + lodgingTotal + transport + etc;
+      const total = Math.max(0, gross - deduct);
+
+      $("travelTotal").textContent = money(total);
+      $("travelResult").textContent =
+        `총 산출액 ${money(gross)}에서 공제·제외액 ${money(deduct)}을 반영했습니다.`;
+
+      setRows("travelBreakdown", [
+        ["일비", money(dailyTotal)],
+        ["식비", money(mealTotal)],
+        ["숙박비", money(lodgingTotal)],
+        ["교통비", money(transport)],
+        ["기타 인정액", money(etc)],
+        ["공제·제외액", money(deduct)]
+      ]);
+
+      const memo = $("travelMemo").value.trim();
+
+      const summary =
+`[출장비 계산 결과]
+- 출장 인원: ${numberText(people, 1)}명
+- 출장 일수: ${numberText(days, 1)}일
+- 숙박 일수: ${numberText(nights, 0)}박
+- 일비: ${money(dailyTotal)} = ${numberText(people, 1)}명 × ${numberText(days, 1)}일 × ${money(daily)}
+- 식비: ${money(mealTotal)} = ${numberText(people, 1)}명 × ${numberText(days, 1)}일 × ${money(meal)}
+- 숙박비: ${money(lodgingTotal)} = ${numberText(people, 1)}명 × ${numberText(nights, 0)}박 × ${money(lodging)}
+- 교통비: ${money(transport)}
+- 기타 인정액: ${money(etc)}
+- 공제·제외액: ${money(deduct)}
+- 최종 산출액: ${money(total)}
+${memo ? "- 메모: " + memo : ""}`;
+
+      setSummary("travelSummary", summary);
+    }
+
+    function resetTravel() {
+      ["travelPeople", "travelDays", "travelNights", "transportCost", "travelEtc", "travelDeduct"]
+        .forEach((id) => {
+          $(id).value = id === "travelPeople" || id === "travelDays" ? "1" : "0";
+        });
+
+      $("travelMemo").value = "";
+      calcTravel();
+    }
+
+    function calcLeave() {
+      const totalDays = num("annualTotal");
+      const carry = num("leaveCarry");
+      const hpd = Math.max(1, num("hoursPerDay"));
+      const usedDays = num("usedDays");
+      const usedHours = num("usedHours");
+      const plannedDays = num("plannedDays");
+      const plannedHours = num("plannedHours");
+      const digits = parseInt($("leaveRound").value, 10);
+
+      const available = totalDays + carry;
+      const usedConverted = usedDays + usedHours / hpd;
+      const plannedConverted = plannedDays + plannedHours / hpd;
+      const remaining = available - usedConverted - plannedConverted;
+      const remainingHours = remaining * hpd;
+
+      $("leaveTotal").textContent = `${numberText(remaining, digits)}일`;
+      $("leaveResult").textContent =
+        `시간 기준으로는 약 ${numberText(remainingHours, 2)}시간 남았습니다.`;
+
+      setRows("leaveBreakdown", [
+        ["총 사용 가능", `${numberText(available, digits)}일`],
+        ["이미 사용", `${numberText(usedConverted, digits)}일`],
+        ["사용 예정", `${numberText(plannedConverted, digits)}일`],
+        ["잔여 시간", `${numberText(remainingHours, 2)}시간`]
+      ]);
+
+      const name = $("leaveName").value.trim();
+
+      const summary =
+`[연가·시간휴가 계산 결과]
+${name ? "- 대상: " + name : ""}
+- 총 연가일수: ${numberText(totalDays, digits)}일
+- 이월·가산: ${numberText(carry, digits)}일
+- 총 사용 가능 연가: ${numberText(available, digits)}일
+- 1일 기준 시간: ${numberText(hpd, 2)}시간
+- 이미 사용: ${numberText(usedDays, digits)}일 + ${numberText(usedHours, 2)}시간 = ${numberText(usedConverted, digits)}일
+- 사용 예정: ${numberText(plannedDays, digits)}일 + ${numberText(plannedHours, 2)}시간 = ${numberText(plannedConverted, digits)}일
+- 잔여 연가: ${numberText(remaining, digits)}일
+- 잔여 시간 환산: ${numberText(remainingHours, 2)}시간`;
+
+      setSummary("leaveSummary", summary);
+    }
+
+    function resetLeave() {
+      ["annualTotal", "leaveCarry", "usedDays", "usedHours", "plannedDays", "plannedHours"]
+        .forEach((id) => $(id).value = "0");
+
+      $("leaveName").value = "";
+      calcLeave();
+    }
+
+    function timeToMinutes(value) {
+      if (!value) return 0;
+
+      const [h, m] = value.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function minutesToHourText(minutes) {
+      const h = Math.floor(minutes / 60);
+      const m = Math.round(minutes % 60);
+
+      return `${h}시간 ${m}분`;
+    }
+
+    function calcOvertime() {
+      let start = timeToMinutes($("workStart").value);
+      let end = timeToMinutes($("workEnd").value);
+
+      if (end < start) end += 24 * 60;
+
+      const totalMinutes = Math.max(0, end - start);
+      const breakMin = num("breakMinutes");
+      const normalMin = num("normalHours") * 60;
+      const excludeMin = num("excludeMinutes");
+
+      let overtimeMin = Math.max(0, totalMinutes - breakMin - normalMin - excludeMin);
+
+      const round = $("otRound").value;
+
+      if (round === "floor30") overtimeMin = Math.floor(overtimeMin / 30) * 30;
+      if (round === "floor60") overtimeMin = Math.floor(overtimeMin / 60) * 60;
+
+      const dayHours = overtimeMin / 60;
+      const monthHours = num("monthHours");
+      const rate = num("hourlyRate");
+      const max = num("maxPayHours");
+      const payableHours = max > 0 ? Math.min(monthHours, max) : monthHours;
+      const pay = payableHours * rate;
+
+      $("otTotal").textContent = `${numberText(dayHours, 2)}시간`;
+      $("otResult").textContent =
+        `일일 인정 초과근무는 ${minutesToHourText(overtimeMin)}입니다. 월 지급 예상액은 ${money(pay)}입니다.`;
+
+      setRows("otBreakdown", [
+        ["총 체류시간", minutesToHourText(totalMinutes)],
+        ["휴게시간", minutesToHourText(breakMin)],
+        ["기본 근무시간", minutesToHourText(normalMin)],
+        ["인정 제외시간", minutesToHourText(excludeMin)],
+        ["일일 초과근무", minutesToHourText(overtimeMin)],
+        ["월 지급대상 시간", `${numberText(payableHours, 2)}시간`],
+        ["월 지급 예상액", money(pay)]
+      ]);
+
+      const memo = $("otMemo").value.trim();
+
+      const summary =
+`[초과근무 계산 결과]
+- 출근 시각: ${$("workStart").value}
+- 퇴근 시각: ${$("workEnd").value}
+- 총 체류시간: ${minutesToHourText(totalMinutes)}
+- 휴게시간: ${minutesToHourText(breakMin)}
+- 기본 근무시간: ${minutesToHourText(normalMin)}
+- 인정 제외시간: ${minutesToHourText(excludeMin)}
+- 일일 인정 초과근무: ${minutesToHourText(overtimeMin)} (${numberText(dayHours, 2)}시간)
+- 월 초과근무시간: ${numberText(monthHours, 2)}시간
+- 월 지급대상 시간: ${numberText(payableHours, 2)}시간
+- 시간당 단가: ${money(rate)}
+- 월 지급 예상액: ${money(pay)}
+${memo ? "- 메모: " + memo : ""}`;
+
+      setSummary("otSummary", summary);
+    }
+
+    function resetOvertime() {
+      $("workStart").value = "09:00";
+      $("workEnd").value = "18:00";
+      $("breakMinutes").value = "60";
+      $("excludeMinutes").value = "0";
+      $("monthHours").value = "0";
+      $("otMemo").value = "";
+
+      calcOvertime();
+    }
+
+    function parseDateLocal(value) {
+      if (!value) return null;
+
+      const [y, m, d] = value.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
+
+      return `${y}-${m}-${d}(${dayNames[date.getDay()]})`;
+    }
+
+    function dateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(date, days) {
+      const copy = new Date(date);
+      copy.setDate(copy.getDate() + days);
+
+      return copy;
+    }
+
+    function getHolidaySet() {
+      const raw = $("holidayList").value;
+
+      const items = raw
+        .split(/[,\n\s]+/)
+        .map((v) => v.trim())
+        .filter(Boolean);
+
+      return new Set(items);
+    }
+
+    function isExcluded(date, holidaySet, mode) {
+      if (mode === "calendar") return false;
+
+      const weekend = date.getDay() === 0 || date.getDay() === 6;
+
+      return weekend || holidaySet.has(dateKey(date));
+    }
+
+    function calcDeadline() {
+      const start = parseDateLocal($("startDate").value);
+      const period = Math.max(0, parseInt($("periodDays").value || "0", 10));
+      const mode = $("deadlineMode").value;
+      const includeStart = $("includeStart").value === "include";
+      const holidays = getHolidaySet();
+
+      if (!start) {
+        alert("기준일을 입력하세요.");
+        return;
+      }
+
+      let current = new Date(start);
+      let counted = 0;
+      const passed = [];
+
+      if (period === 0) {
+        $("deadlineTotal").textContent = formatDate(current);
+      } else {
+        if (!includeStart) current = addDays(current, 1);
+
+        while (counted < period) {
+          if (!isExcluded(current, holidays, mode)) {
+            counted++;
+            passed.push(formatDate(current));
+          }
+
+          if (counted < period) current = addDays(current, 1);
+        }
+      }
+
+      $("deadlineTotal").textContent = formatDate(current);
+      $("deadlineResult").textContent =
+        `${mode === "workday" ? "근무일 기준" : "달력일 기준"}으로 ${period}일을 계산했습니다.`;
+
+      setRows("deadlineBreakdown", [
+        ["기준일", formatDate(start)],
+        ["처리기간", `${period}일`],
+        ["계산 방식", mode === "workday" ? "주말·추가 제외일 제외" : "달력일 기준"],
+        ["초일 계산", includeStart ? "초일 산입" : "초일 불산입"],
+        ["추가 제외일 수", `${holidays.size}일`],
+        ["마감일", formatDate(current)]
+      ]);
+
+      const summary =
+`[처리기한 계산 결과]
+- 기준일: ${formatDate(start)}
+- 처리기간: ${period}일
+- 계산 방식: ${mode === "workday" ? "근무일 기준, 주말 및 추가 제외일 제외" : "달력일 기준"}
+- 초일 계산: ${includeStart ? "초일 산입" : "초일 불산입"}
+- 추가 제외일: ${holidays.size ? Array.from(holidays).join(", ") : "없음"}
+- 마감일: ${formatDate(current)}
+${passed.length && passed.length <= 20 ? "- 산입일: " + passed.join(", ") : ""}`;
+
+      setSummary("deadlineSummary", summary);
+    }
+
+    function resetDeadline() {
+      $("startDate").valueAsDate = new Date();
+      $("periodDays").value = "7";
+      $("deadlineMode").value = "workday";
+      $("includeStart").value = "exclude";
+      $("holidayList").value = "";
+
+      calcDeadline();
+    }
+
+    function calcBudget() {
+      const total = num("budgetTotal");
+      const spent = num("spentAmount");
+      const planned = num("plannedAmount");
+      const unused = num("unusedAmount");
+      const prev = num("previousBudget");
+      const curr = num("currentBudget");
+
+      const remain = total - spent;
+      const expectedSpent = spent + planned;
+      const afterPlanRemain = total - expectedSpent - unused;
+      const spentRate = total > 0 ? (spent / total) * 100 : 0;
+      const expectedRate = total > 0 ? (expectedSpent / total) * 100 : 0;
+      const changeRate = prev > 0 ? ((curr - prev) / prev) * 100 : 0;
+
+      $("budgetTotalText").textContent = percent(spentRate);
+      $("budgetResult").textContent =
+        `현재 집행률은 ${percent(spentRate)}, 집행예정액 포함 예상 집행률은 ${percent(expectedRate)}입니다.`;
+
+      setRows("budgetBreakdown", [
+        ["예산액", money(total)],
+        ["집행액", money(spent)],
+        ["잔액", money(remain)],
+        ["집행예정액 포함", money(expectedSpent)],
+        ["예상 잔액", money(afterPlanRemain)],
+        ["전년 대비 증감률", prev > 0 ? percent(changeRate) : "-"]
+      ]);
+
+      const memo = $("budgetMemo").value.trim();
+
+      const summary =
+`[예산·집행률 계산 결과]
+${memo ? "- 사업명/메모: " + memo : ""}
+- 예산액: ${money(total)}
+- 집행액: ${money(spent)}
+- 현재 집행률: ${percent(spentRate)}
+- 현재 잔액: ${money(remain)}
+- 집행예정액: ${money(planned)}
+- 집행예정액 포함 집행액: ${money(expectedSpent)}
+- 집행예정액 포함 예상 집행률: ${percent(expectedRate)}
+- 불용·반납 예상액: ${money(unused)}
+- 예상 잔액: ${money(afterPlanRemain)}
+- 전년도 금액: ${money(prev)}
+- 당해연도 금액: ${money(curr)}
+- 전년 대비 증감률: ${prev > 0 ? percent(changeRate) : "계산 불가"}`;
+
+      setSummary("budgetSummary", summary);
+    }
+
+    function resetBudget() {
+      ["budgetTotal", "spentAmount", "plannedAmount", "unusedAmount", "previousBudget", "currentBudget"]
+        .forEach((id) => $(id).value = "0");
+
+      $("budgetMemo").value = "";
+      calcBudget();
+    }
+
+    let expression = "";
+
+    function calcInput(v) {
+      expression += v;
+      updateBasicDisplay();
+    }
+
+    function calcClear() {
+      expression = "";
+      updateBasicDisplay();
+    }
+
+    function calcBackspace() {
+      expression = expression.slice(0, -1);
+      updateBasicDisplay();
+    }
+
+    function updateBasicDisplay(result) {
+      $("calcExpression").textContent = expression
+        .replaceAll("*", "×")
+        .replaceAll("/", "÷");
+
+      $("calcValue").textContent = result !== undefined ? result : expression || "0";
+      $("basicTotal").textContent = result !== undefined ? result : expression || "0";
+    }
+
+    function calcEvaluate() {
+      if (!expression) return;
+
+      const safe = expression.replaceAll("%", "/100");
+
+      if (!/^[0-9+\-*/().\s%]+$/.test(expression)) {
+        updateBasicDisplay("오류");
+        return;
+      }
+
+      try {
+        const result = Function('"use strict"; return (' + safe + ')')();
+
+        if (!Number.isFinite(result)) throw new Error("Invalid");
+
+        const text = Number(result.toFixed(12)).toLocaleString("ko-KR");
+
+        updateBasicDisplay(text);
+        expression = String(Number(result.toFixed(12)));
+      } catch (e) {
+        updateBasicDisplay("오류");
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!$("basic").classList.contains("active")) return;
+
+      if (/^[0-9+\-*/().%]$/.test(e.key)) {
+        calcInput(e.key);
+      } else if (e.key === "Enter" || e.key === "=") {
+        calcEvaluate();
+      } else if (e.key === "Backspace") {
+        calcBackspace();
+      } else if (e.key === "Escape") {
+        calcClear();
+      }
+    });
+
+    function init() {
+      loadSettings();
+
+      $("startDate").valueAsDate = new Date();
+
+      calcTravel();
+      calcLeave();
+      calcOvertime();
+      calcDeadline();
+      calcBudget();
+      updateBasicDisplay();
+    }
+
+    init();
+  </script>
+</body>
+</html>
